@@ -1614,15 +1614,15 @@ a button that changes what it does under the pointer is worse than one that is v
 unavailable. The unit name lives in `pia.sh`, not the QML, beside the
 `piactl` path discovery.
 
-**Starting it opens a terminal.** Starting a system unit needs a password
-and this session runs **no polkit agent** (polkitd is up, but nothing in `autostart.lua`
-provides an authentication agent, so `systemctl start piavpn.service` fails with
-"interactive authentication required" and a bar click would do nothing visible). So
-`pia.sh --start-service` runs `sudo systemctl start` inside a `kitty --class pia-start`,
-where the prompt can be answered; it holds the window open on failure so the error is
-readable, and `rules.lua` floats that class small and centred rather than tiling a
-full-size terminal for one line of input. Installing `hyprpolkitagent` would let it
-be silent, but that is a new package and a new autostarted daemon. The button is offered
+**Starting it opens a terminal.** Starting a system unit needs a password, and when this
+was written the session ran **no polkit agent**, so `systemctl start piavpn.service` from
+the bar failed with "interactive authentication required" and a click did nothing
+visible. So `pia.sh --start-service` runs `sudo systemctl start` inside a
+`kitty --class pia-start`, where the prompt can be answered; it holds the window open on
+failure so the error is readable, and `rules.lua` floats that class small and centred
+rather than tiling a full-size terminal for one line of input. **`hyprpolkitagent` now
+runs** (see **The polkit agent**), so a plain `systemctl start` from the bar would get a
+password dialog instead. The terminal has not been replaced. The button is offered
 only once a poll has actually reported the daemon down — never while it is up, and never
 before the first poll — so the offer is not a guess. It was the pill's right-click, where
 the same rule was enforced by leaving `rightClickCommand` empty.
@@ -2966,9 +2966,9 @@ The rows have a hover highlight and no click handler at all.
 
 **The `Update` button runs the upgrade in a terminal, never in the bar.** It closes the
 menu and `execDetached`s `kitty --class update-floating -e updates.sh --upgrade`, and
-`rules.lua`'s `float-update` rule floats that class at 900x650, centred. It hits the
-same wall as `PiaMenu`'s Start-service button: a system transaction needs a password,
-and this session runs **no polkit agent**. On top of that, pacman asks real questions
+`rules.lua`'s `float-update` rule floats that class at 900x650, centred. A system
+transaction needs a password, and paru asks for it with `sudo`, on a terminal; the polkit
+agent does not help there. On top of that, pacman asks real questions
 mid-run (replaces, conflicts, `[Y/n]`). A `Process` in the bar has no way to answer them
 and would hang, with the bar as the parent of the transaction that is upgrading
 `quickshell` and `hyprland` underneath it. A terminal can answer both. Never in-process.
@@ -4218,6 +4218,53 @@ reports `UseKernelSuspendNotifiers: 1`, which hands suspend to the kernel's own 
 instead of those units. Do not enable the units on the strength of "disabled" alone. A
 real suspend through `lock.sh` settles it. Suspend on the AMD card was never verified
 before it came out.
+
+## The polkit agent (`hyprpolkitagent`)
+
+A polkit authentication agent is the password dialog behind `pkexec` and every
+"authentication required" D-Bus call. polkitd was always running here, but until
+2026-12-08 nothing in the session registered an agent, so every such request failed
+without asking. `hyprpolkitagent` is in `PACMAN_PKGS` and `autostart.lua` starts it.
+
+**What forced it was Fortnite.** Easy Anti-Cheat Linux v2 installs a native service on
+the host the first time a protected game starts (`/usr/local/bin/easyanticheat_eos`,
+with systemd units), and its setup gets root by running `pkexec`. With no agent, the
+game said only "Easy Anti-Cheat service installation failed with 2. See service log for
+details." `eac-status` passed every check, because the boot side was fine.
+
+**The log that names the cause is not the one in the Wine prefix.** The prefix's
+`AppData/Roaming/EasyAntiCheat/service.log` holds the *Windows* half, which installed
+fine and says `Operation 1 completed successfully`, so it reads as nothing wrong.
+The native half logs to `~/.cache/com.epicgames.easyanticheat/service.log`:
+
+```
+Root privileges required. Running install with pkexec.
+pkexec auth failed.
+Operation failed with 2.
+```
+
+Expect the agent to be needed after the first install too. The setup runs as
+`verify-and-install` on every launch, and its usage text (quoted in
+[epic-games-launcher-snap#2](https://github.com/kenvandine/epic-games-launcher-snap/issues/2))
+has an "outdated" result. So an EAC update most likely means `pkexec` again. That part
+is read, not observed.
+
+**It starts after the environment update, in the same `exec_cmd`.** The unit carries
+`ConditionEnvironment=WAYLAND_DISPLAY`, checked against the systemd user manager's
+environment, which `dbus-update-activation-environment --systemd` fills in. Started as a
+separate `exec_cmd` beside it, the two race, and a start that wins is skipped with no
+error. The unit is not `enable`d: `graphical-session.target` is reached here, so
+enabling it would also work, but it would be the one thing the session starts that is
+not in `autostart.lua`.
+
+**`reload_session` starts it too**, because `autostart.lua` runs only at login: the
+deploy that installs the package would otherwise leave `pkexec` with nothing to ask
+until the next one. `systemctl --user start` on a running unit does nothing, so a
+deploy never makes a second agent.
+
+**Not yet verified:** the EAC service installing through the dialog, and a login
+starting the agent from `autostart.lua`. On 2026-12-08 the agent was started by hand,
+and Fortnite had not been launched since.
 
 ## Services (`enable_services`)
 

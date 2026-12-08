@@ -90,9 +90,11 @@ case "$1" in
     systemctl is-active "$PIA_SERVICE" 2>/dev/null || true
     ;;
   --start-service)
-    # Run from a terminal window (PiaPill's right-click), because starting a
-    # system unit needs a password and this session has no polkit agent to ask
-    # for one. Held open on failure so the error is readable.
+    # Run from a terminal window (PiaMenu's Start-service button), because
+    # starting a system unit needs a password. That was written when this
+    # session had no polkit agent; hyprpolkitagent now runs, so pkexec could
+    # ask instead, but the terminal has not been replaced. Held open on failure
+    # so the error is readable.
     if ! systemctl cat "$PIA_SERVICE" >/dev/null 2>&1; then
       echo "${PIA_SERVICE} is not installed on this machine."
       echo "Install PIA with: paru -S piavpn-bin"

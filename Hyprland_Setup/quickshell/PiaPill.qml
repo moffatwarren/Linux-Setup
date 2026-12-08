@@ -96,10 +96,11 @@ ScriptPill {
         }
     }
 
-    // Starting a system unit needs a password and this session runs no polkit
-    // agent, so a terminal is the only place that prompt can be answered. It
-    // was the pill's right-click; PiaMenu offers it as a button, and only once
-    // a poll has actually reported the daemon down.
+    // Starting a system unit needs a password, asked in a terminal. That dates
+    // from when this session had no polkit agent; hyprpolkitagent now runs
+    // (autostart.lua), so pkexec could ask instead -- not switched yet. It was
+    // the pill's right-click; PiaMenu offers it as a button, and only once a
+    // poll has actually reported the daemon down.
     function startService() {
         Quickshell.execDetached(["bash", "-lc",
             "kitty --class pia-start -e " + root.script + " --start-service"]);

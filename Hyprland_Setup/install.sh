@@ -54,6 +54,11 @@ PACMAN_PKGS=(
     # CachyOS installer already put it here -- listed because this script now
     # depends on it, not because anything deployed does.
     chwd
+    # The polkit authentication agent: the password prompt behind every pkexec.
+    # Without one, pkexec fails before asking -- which is how Fortnite's
+    # Easy Anti-Cheat service install died with "failed with 2".
+    # autostart.lua and reload_session start it.
+    hyprpolkitagent
     # Present on this machine only because the CachyOS desktop profile installed
     # them -- nothing above pulls any of them in, so a no-desktop install would
     # deploy the configs that use them and have them silently do nothing:
@@ -1150,6 +1155,14 @@ reload_session() {
         setsid hypridle >/dev/null 2>&1 &
         disown
         echo "    hypridle restarted (idle and lock rules)"
+    fi
+
+    # autostart.lua starts the polkit agent only at login, so a deploy that just
+    # installed it would leave pkexec with nothing to ask until the next one.
+    # `start` on a unit already running does nothing, so this never makes two.
+    if systemctl --user cat hyprpolkitagent.service >/dev/null 2>&1; then
+        systemctl --user start hyprpolkitagent >/dev/null 2>&1 || true
+        echo "    polkit agent running (hyprpolkitagent)"
     fi
 
     check_notification_owner

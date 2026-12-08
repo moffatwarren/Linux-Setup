@@ -9,5 +9,9 @@ local bar = config.bar or "quickshell"
     hl.exec_cmd(bar .. " & awww-daemon & hypridle")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    -- The polkit agent (the password prompt behind pkexec) starts AFTER the
+    -- environment update, in the same command: its unit has
+    -- ConditionEnvironment=WAYLAND_DISPLAY, checked against systemd's
+    -- environment, so a start that won the race would be skipped silently.
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; systemctl --user start hyprpolkitagent")
  end)

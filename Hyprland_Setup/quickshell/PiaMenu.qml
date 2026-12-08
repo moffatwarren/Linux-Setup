@@ -176,10 +176,10 @@ MenuPopup {
                 }
             }
 
-            // Starting a system unit needs a password and this session runs
-            // no polkit agent, so the button opens a terminal to ask in.
-            // Worth saying, since a terminal appearing out of a bar menu is
-            // otherwise a surprise.
+            // Starting a system unit needs a password, and the button opens a
+            // terminal to ask in (see PiaPill.startService). Worth saying,
+            // since a terminal appearing out of a bar menu is otherwise a
+            // surprise.
             Text {
                 Layout.fillWidth: true
                 text: "Opens a terminal for the password."
