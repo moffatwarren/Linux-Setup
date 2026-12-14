@@ -4304,10 +4304,20 @@ every deploy rather than behind a "first install?" question.
 
 ## System tweaks (`apply_system_tweaks`)
 
-Three settings that are not files under `~/.config`, so `deploy_configs` cannot do them:
-the `avahi-daemon` unit, the `xdg-terminal-exec` → kitty symlink, and gnome-text-editor's
-whitespace display (which lives in gsettings). All three are idempotent, so they run on
-every deploy rather than behind a "first install?" question.
+Four settings that `deploy_configs` cannot do: the `avahi-daemon` unit, the
+`xdg-terminal-exec` → kitty symlink, gnome-text-editor's whitespace display (which lives in
+gsettings), and thunar's date column. All four are idempotent, so they run on every deploy
+rather than behind a "first install?" question.
+
+**Thunar's dates are `THUNAR_DATE_STYLE_SHORT`**, which reads "Today at 14:05:12",
+"Yesterday at …", the weekday for the last week, then the date with the time. Thunar's
+default is `SIMPLE`, which says only "Today". The setting is one `xfconf-query` call on
+`/misc-date-style`, not a shipped `xfce4/xfconf/xfce-perchannel-xml/thunar.xml`: thunar
+writes that file itself (window size, column widths, the last view), the way btop rewrites
+`btop.conf`, so shipping it would reset all of that on every deploy. `-n` creates the key on
+a machine that has never set it, and a second run just sets it again. It is wrapped in an
+`if`, because `xfconf-query` needs the session bus, and a failure there should give a
+warning, not stop the deploy. An open Thunar window picks the change up at once.
 
 They used to sit behind that question alongside optional Tailscale/PIA installers and a
 global git identity prompt, all of which are gone — see **Nothing is machine-specific any

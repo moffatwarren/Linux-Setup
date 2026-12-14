@@ -926,7 +926,8 @@ enable_services() {
     fi
 }
 
-# System settings (mDNS daemon, terminal handler, text editor whitespace)
+# System settings (mDNS daemon, terminal handler, text editor whitespace,
+# thunar's date column)
 apply_system_tweaks() {
     info "Applying system settings"
 
@@ -938,6 +939,16 @@ apply_system_tweaks() {
 
     gsettings set org.gnome.TextEditor draw-spaces "['space', 'tab', 'trailing']"
     echo "    gnome-text-editor: show whitespace"
+
+    # One xfconf key, not a shipped thunar.xml: thunar rewrites that file
+    # itself (window size, column widths, last view), like btop.conf.
+    # Guarded because xfconf-query needs the session bus.
+    if xfconf-query -c thunar -p /misc-date-style -n -t string \
+            -s THUNAR_DATE_STYLE_SHORT >/dev/null 2>&1; then
+        echo "    thunar: dates as \"Today at 14:05:12\""
+    else
+        echo "    WARNING: could not set thunar's date style -- it will show \"Today\"."
+    fi
 }
 
 # Seed ~/Pictures/wallpapers with the repo's starter wallpaper(s) so a fresh
