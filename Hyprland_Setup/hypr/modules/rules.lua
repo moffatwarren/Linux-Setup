@@ -106,6 +106,24 @@ hl.window_rule({
 	no_shortcuts_inhibit = true,
 })
 
+-- PSF (Point Shoot Fun), the Godot game in ~/FPS, always opens fullscreen. Its
+-- window is XWayland, and its class is the Godot project name, parentheses and
+-- all, which is also the StartupWMClass in its desktop entry.
+--
+-- `fullscreen` alone is not enough. With the game's own setting on Windowed,
+-- it asks to leave fullscreen as soon as it starts, and the window came up
+-- tiled at 1177x697 (measured). Suppressing "fullscreen" makes Hyprland ignore
+-- that request, and the window then stays at 3440x1440. The cost is that the
+-- game's window-mode setting can no longer take it out of fullscreen.
+-- "maximize" is listed again so this rule does not lose the catch-all's
+-- suppression, in case two rules' suppress_event lists do not merge.
+hl.window_rule({
+	name = "psf-fullscreen",
+	match = { class = "^PSF \\(Point Shoot Fun\\)$" },
+	fullscreen = true,
+	suppress_event = "fullscreen maximize",
+})
+
 -- Steam launches every game with class `steam_app_<appid>`, so one regex covers
 -- the lot. `immediate` opts the window into tearing; `general.allow_tearing`
 -- (look.lua) is the master switch it needs beside it, and the game itself still
