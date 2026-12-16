@@ -17,7 +17,7 @@ only be confirmed by logging into Plasma.
 |---|---|
 | File manager | **Thunar in both desktops.** Dolphin is not installed |
 | KDE Wallet | **Switched off.** It cannot be uninstalled (see **KDE Wallet**) |
-| Shortcuts | **Hyprland's keys for workspaces, closing a window, the browser and the terminal**, plus `Meta+E` (see **Shortcuts**) |
+| Shortcuts | **Hyprland's keys for workspaces, closing a window, the browser and the terminal**, plus `Meta+E` and a fullscreen key (see **Shortcuts**) |
 | Superwhisper | **Later.** This plan does not cover it |
 
 ## How the swap works
@@ -197,6 +197,7 @@ What else follows:
 | `Meta+1`–`Meta+0` | go to workspace 1–10 | KWin's "Switch to Desktop 1–10" |
 | `Meta+Shift+1`–`0` | move the window to workspace 1–10, and follow it | KWin's "Window to Desktop 1–10" |
 | `Meta+Q` | close the active window | KWin's "Close Window". `Alt+F4` keeps working |
+| `Meta+F` | fill the screen, keeping the bar (`SUPER+SHIFT+F` is true fullscreen) | KWin's "Make Window Fullscreen", which has no key by default |
 | `Meta+Return` | kitty (`config.terminal`) | kitty |
 | `Meta+B` | `launch-browser.sh` | the same script |
 | `Meta+E` | `launch-file-manager.sh` | the same script, which finds Thunar |
@@ -309,7 +310,7 @@ Read from the configs, not yet run under Plasma:
   Everything else it does is file copies and package installs.
 
 **What does not come across, and does not need to:** the bar, the overlays, the aquarium
-lock, the screenshot editor and the Hyprland keybinds other than the six in
+lock, the screenshot editor and the Hyprland keybinds other than the seven in
 **Shortcuts**. In Plasma their jobs belong to the panel, KRunner, Klipper,
 kscreenlocker, Spectacle and PowerDevil. Porting any of them is the larger "replace
 Hyprland" project, and this plan does not need it. Pip in Herdr never naps under Plasma
@@ -388,7 +389,8 @@ three things the install itself does (the wallet keys, blueman and the Brave fla
 all 1,260 cookies `v10`.
 
 **Tested** in a scratch home folder: every setting, the three launchers, the blueman
-override, and a second run (47 keys written, then none written and 47 left alone). Not
+override, and a second run (every key written the first time, then none written and all
+of them left alone). Not
 yet run for real: the package install and a Plasma login.
 
 **Nothing goes into Hyprland's `CONFIGS`**, and it does not touch `Hyprland_Setup/`,

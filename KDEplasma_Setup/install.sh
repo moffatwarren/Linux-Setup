@@ -281,8 +281,11 @@ shortcuts() {
     kseed kglobalshortcutsrc "Window Close" "Meta+Q"$'\t'"Alt+F4,Alt+F4,Close Window" kwin
     kseed kglobalshortcutsrc "manage activities" "none,Meta+Q,Show Activity Switcher" plasmashell
 
+    # Meta+F makes the active window fullscreen. KWin gives the action no key.
+    kseed kglobalshortcutsrc "Window Fullscreen" "Meta+F,none,Make Window Fullscreen" kwin
+
     echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Q close it,"
-    echo "    Meta+Return kitty, Meta+B browser, Meta+E Thunar"
+    echo "    Meta+F fullscreen, Meta+Return kitty, Meta+B browser, Meta+E Thunar"
 }
 
 next_steps() {
