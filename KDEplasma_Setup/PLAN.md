@@ -17,7 +17,7 @@ only be confirmed by logging into Plasma.
 |---|---|
 | File manager | **Thunar in both desktops.** Dolphin is not installed |
 | KDE Wallet | **Switched off.** It cannot be uninstalled (see **KDE Wallet**) |
-| Shortcuts | **Hyprland's keys for workspaces, the browser and the terminal**, plus `Meta+E` (see **Shortcuts**) |
+| Shortcuts | **Hyprland's keys for workspaces, closing a window, the browser and the terminal**, plus `Meta+E` (see **Shortcuts**) |
 | Superwhisper | **Later.** This plan does not cover it |
 
 ## How the swap works
@@ -196,6 +196,7 @@ What else follows:
 |---|---|---|
 | `Meta+1`–`Meta+0` | go to workspace 1–10 | KWin's "Switch to Desktop 1–10" |
 | `Meta+Shift+1`–`0` | move the window to workspace 1–10, and follow it | KWin's "Window to Desktop 1–10" |
+| `Meta+Q` | close the active window | KWin's "Close Window". `Alt+F4` keeps working |
 | `Meta+Return` | kitty (`config.terminal`) | kitty |
 | `Meta+B` | `launch-browser.sh` | the same script |
 | `Meta+E` | `launch-file-manager.sh` | the same script, which finds Thunar |
@@ -214,7 +215,9 @@ Four things make the table work:
   Task Manager Entry 1–10", and two actions cannot share a key, so the script sets those
   ten to none. *Measured* in the 6.8.4 packages: the action is
   `activate task manager entry N`, in the task manager applet, under the `plasmashell`
-  component.
+  component. `Meta+Q` is freed the same way: Plasma gives it to the activity switcher,
+  which is the `manage activities` action in `plasmashell` (*measured* in the 6.8.4
+  package; that `Meta+Q` is its default is *read in the source*, `shellcorona.cpp`).
 - **Each of the three keys starts a small `.desktop` file.** Plasma's global shortcuts
   start applications, not commands. The script writes
   `net.local.kdeplasma-terminal.desktop`, `net.local.kdeplasma-browser.desktop` and
@@ -306,7 +309,7 @@ Read from the configs, not yet run under Plasma:
   Everything else it does is file copies and package installs.
 
 **What does not come across, and does not need to:** the bar, the overlays, the aquarium
-lock, the screenshot editor and the Hyprland keybinds other than the five in
+lock, the screenshot editor and the Hyprland keybinds other than the six in
 **Shortcuts**. In Plasma their jobs belong to the panel, KRunner, Klipper,
 kscreenlocker, Spectacle and PowerDevil. Porting any of them is the larger "replace
 Hyprland" project, and this plan does not need it. Pip in Herdr never naps under Plasma
@@ -385,7 +388,7 @@ three things the install itself does (the wallet keys, blueman and the Brave fla
 all 1,260 cookies `v10`.
 
 **Tested** in a scratch home folder: every setting, the three launchers, the blueman
-override, and a second run (45 keys written, then none written and 45 left alone). Not
+override, and a second run (47 keys written, then none written and 47 left alone). Not
 yet run for real: the package install and a Plasma login.
 
 **Nothing goes into Hyprland's `CONFIGS`**, and it does not touch `Hyprland_Setup/`,

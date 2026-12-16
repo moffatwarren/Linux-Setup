@@ -275,8 +275,14 @@ shortcuts() {
         kseed kglobalshortcutsrc "activate task manager entry $i" \
             "none,Meta+$k,Activate Task Manager Entry $i" plasmashell
     done
-    echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Return kitty,"
-    echo "    Meta+B browser, Meta+E Thunar"
+
+    # Meta+Q closes the active window, as in Hyprland, and Alt+F4 still does.
+    # Plasma gives Meta+Q to the activity switcher; free it there.
+    kseed kglobalshortcutsrc "Window Close" "Meta+Q"$'\t'"Alt+F4,Alt+F4,Close Window" kwin
+    kseed kglobalshortcutsrc "manage activities" "none,Meta+Q,Show Activity Switcher" plasmashell
+
+    echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Q close it,"
+    echo "    Meta+Return kitty, Meta+B browser, Meta+E Thunar"
 }
 
 next_steps() {
