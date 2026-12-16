@@ -45,6 +45,10 @@ Two apps that are not packages are installed by their own installers, only where
 they are missing, and then update themselves: Superwhisper (dictation) and Herdr
 (terminals and coding agents, themed Catppuccin Mocha like everything else).
 
+KDE Plasma can be installed beside Hyprland afterwards, to swap between the two at the
+login screen: run `KDEplasma_Setup/install.sh` from Hyprland, log out, and pick
+Plasma (Wayland). `KDEplasma_Setup/PLAN.md` explains what it changes and why.
+
 Tailscale and PIA are not installed from here — see `tailscale_commands.md` and
 `pia_install.md`. Their bar modules hide themselves when the tool is absent.
 
@@ -176,9 +180,12 @@ Hyprland_Setup/
   applications/       desktop entries for apps that ship none (superfile), to ~/.local/share
   udev/               udev rules (CPU power for the bar), to /etc/udev/rules.d (sudo)
   superfile/          spf settings: nvim as the editor, zoxide on
-  brave/              Brave flags (GPU video decoding), to ~/.config
+  brave/              Brave flags (GPU video decoding, one cookie key for both desktops), to ~/.config
   herdr-app/          the Herdr app's settings + Catppuccin themes, and Pip (a mod) with its layout
   haakonlife/         the script behind the `haakonlife` fish command
+KDEplasma_Setup/
+  install.sh          KDE Plasma beside Hyprland (run after Hyprland_Setup/install.sh)
+  PLAN.md             why each step is there
 wallpapers/           one starter wallpaper, seeded into ~/Pictures/wallpapers
 *.md                  personal command reference notes (everything but README.md and CLAUDE.md)
 ```

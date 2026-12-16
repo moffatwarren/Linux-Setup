@@ -5,8 +5,9 @@ so either desktop can be chosen at the login screen. Hyprland stays the main des
 nothing about it changes, apart from one line in Brave's flags file (below).
 
 Written 2026-12-16, against Plasma 6.8.4 in the CachyOS and Arch repos, and updated the
-same day with the choices in **Decided**. **Nothing here has been installed or tried
-yet.** Facts marked *measured* were checked on this machine. *Read in the source* means
+same day with the choices in **Decided**. `install.sh` in this directory does the part that
+can be scripted. **Nothing has been run for real yet:** the script was tested in a scratch
+home folder, and Plasma has not been installed. Facts marked *measured* were checked on this machine. *Read in the source* means
 KDE's source code says so, but nobody has tried it. **Check** marks anything that can
 only be confirmed by logging into Plasma.
 
@@ -59,9 +60,9 @@ So most of this plan is about shared settings, and who is allowed to write each 
 | The login keyring (PAM) | `kwallet-pam` | **Don't install it** |
 | XDG autostart | Plasma runs these entries; plain Hyprland does not | **Hide blueman in Plasma**, and stop CachyOS Hello |
 | `~/.config/mimeapps.list` | System Settings, Default Applications page | **Share it.** Thunar is already the folder default there |
-| `~/.config/kdeglobals` | every Plasma appearance page | **Plasma owns it.** The script sets only the terminal. KDE apps in Hyprland follow it (**Check**) |
+| `~/.config/kdeglobals` | every Plasma appearance page | **Plasma owns it.** The script sets the terminal, icons and colours once. KDE apps in Hyprland follow it (**Check**) |
 | `~/.config/fontconfig/fonts.conf` | the Fonts page, when anti-aliasing changes | **Leave those options alone in Plasma** |
-| the default cursor | the Cursors page | **Check** whether it writes `~/.local/share/icons/default` |
+| the default cursor | the Cursors page | **The script sets it in `kcminputrc`**, which only Plasma reads. **Check** whether the Cursors page also writes `~/.local/share/icons/default` before using it |
 
 The sections below give the reasons.
 
@@ -195,7 +196,7 @@ What else follows:
 |---|---|---|
 | `Meta+1`–`Meta+0` | go to workspace 1–10 | KWin's "Switch to Desktop 1–10" |
 | `Meta+Shift+1`–`0` | move the window to workspace 1–10, and follow it | KWin's "Window to Desktop 1–10" |
-| `Meta+Return` | kitty (`config.terminal`) | `kitty.desktop` |
+| `Meta+Return` | kitty (`config.terminal`) | kitty |
 | `Meta+B` | `launch-browser.sh` | the same script |
 | `Meta+E` | `launch-file-manager.sh` | the same script, which finds Thunar |
 
@@ -211,37 +212,42 @@ Four things make the table work:
   Fewer desktops works too, and a key past the last desktop does nothing.
 - **`Meta+1`–`0` have to be freed first.** Plasma's task manager uses them for "Activate
   Task Manager Entry 1–10", and two actions cannot share a key, so the script sets those
-  ten to none. **Check** which component they are registered under, in System Settings →
-  Shortcuts, before scripting it.
-- **The browser and file-manager keys need a small `.desktop` file each.** Plasma's
-  global shortcuts start applications, not commands. Its own "Add New → Command" button
-  works by writing a `.desktop` file. The script writes
-  `~/.local/share/applications/kdeplasma-setup-browser.desktop` and
-  `kdeplasma-setup-file-manager.desktop` with `NoDisplay=true`. Because of that flag, the
-  Hyprland launcher (`SUPER+SPACE`) skips them, and so does Plasma's menu. Neither file
-  declares a `MimeType`, so `SUPER+D` never lists them. Calling the scripts, rather than
-  naming Brave, keeps the repo's rule that nothing names a browser.
+  ten to none. *Measured* in the 6.8.4 packages: the action is
+  `activate task manager entry N`, in the task manager applet, under the `plasmashell`
+  component.
+- **Each of the three keys starts a small `.desktop` file.** Plasma's global shortcuts
+  start applications, not commands. The script writes
+  `net.local.kdeplasma-terminal.desktop`, `net.local.kdeplasma-browser.desktop` and
+  `net.local.kdeplasma-file-manager.desktop` in `~/.local/share/applications`. The
+  `net.local.` name and the `X-KDE-GlobalAccel-CommandShortcut=true` line are what
+  Plasma's own "Add New → Command" button uses (*measured*: both strings are in
+  plasma-desktop's shortcut module). Each file declares its key twice: as
+  `X-KDE-Shortcuts`, the way Dolphin and Konsole declare theirs (*measured* in their
+  packages), and as a `[services]` entry in `kglobalshortcutsrc`. `NoDisplay=true` keeps
+  them out of the Hyprland launcher (`SUPER+SPACE`) and Plasma's menu, and with no
+  `MimeType` `SUPER+D` never lists them. Calling the scripts, rather than naming Brave,
+  keeps the repo's rule that nothing names a browser.
 - **Plasma needs to know the terminal is kitty.** Konsole is not installed, and Plasma
   uses this setting whenever it opens an app that runs in a terminal, such as nvim or btop
   from its menu. The script sets `kdeglobals` `[General]` `TerminalApplication=kitty`
-  and `TerminalService=kitty.desktop` (**Check** the key names on the Default
-  Applications page).
+  and `TerminalService=kitty.desktop` (*measured*: kio 6.33's library reads both
+  names).
 
 One difference to expect: Hyprland's `SUPER+SHIFT+N` takes you to the workspace along
 with the window. KWin's "Window to Desktop N" does not switch desktops itself
 (*read in the source*, `slotWindowToDesktop`), so you probably stay where you are and
 press `Meta+N` to follow (**Check**).
 
-Two traps to check before scripting the keys:
+Two traps, and what the script does about them:
 
-- **`Shift` with a digit may be stored as the symbol.** Plasma may record
-  `Meta+Shift+1` as `Meta+!`, which only matches on a US layout. Set one of these keys
-  by hand, read what `~/.config/kglobalshortcutsrc` says, and copy that spelling into
-  the script.
-- **Write `kglobalshortcutsrc` only while Plasma is not running.** Plasma's shortcut
-  daemon keeps its own copy in memory and writes it back, so an edit made during a
-  Plasma session can be lost. Run the script from Hyprland, and the keys apply at the next
-  Plasma login.
+- **`Shift` with a digit may be stored as the symbol it types.** Plasma may record
+  `Meta+Shift+1` as `Meta+!`. The script gives each "Window to Desktop" action both
+  spellings, as two keys for one action. The symbols are a US layout's, which this
+  machine uses (*measured*).
+- **KWin holds `kglobalshortcutsrc`.** kglobalacceld 6.8.4 is a library that KWin loads
+  (*measured*: the package ships no program of its own). During a Plasma session it keeps
+  the file in memory and writes it back, so an edit made then can be lost. Nothing holds
+  it under Hyprland, and the script refuses to run inside Plasma.
 
 ## Autostart
 
@@ -312,19 +318,24 @@ either: it reads hypridle's idle marker and `lock.sh`'s guard, and neither exist
    screens off or suspended this machine on idle: `hypridle` only locks. An idle screen
    blank under Hyprland once did not come back (**There is no DPMS in this file** in
    `CLAUDE.md`), and suspend and resume on NVIDIA 620.73.04 has not been verified.
-   Plasma's defaults turn the screens off when idle, and may also suspend. In System
-   Settings → Power Management, set "Turn off screen" and "Sleep" to **Never** on AC.
+   Plasma's defaults turn the screens off when idle, and may also suspend. The script
+   writes "never dim, never turn off the screen, never sleep" on AC into `powerdevilrc`
+   (the key names are *measured* in powerdevil 6.8.4). Confirm it took, in System
+   Settings → Power Management, before leaving the machine.
    Turn each one back on only after testing it once with a way back available (SSH, or
    Ctrl+Alt+F3).
 2. **Displays.** KScreen keeps its own layout in `~/.local/share/kscreen`, separate from
    Hyprland's `highrr` rule. Set each monitor's refresh rate and position once.
-3. **Appearance:** the Catppuccin Mocha colour scheme, Papirus-Dark icons, Catppuccin
-   cursors and a blue accent. Leave the Fonts page's anti-aliasing and hinting alone (see
-   the table).
+3. **Appearance.** The script sets Papirus-Dark icons, the Catppuccin Mocha cursors and
+   the Catppuccin Mocha Blue colour scheme. The colours go through
+   `plasma-apply-colorscheme`, which may not work outside Plasma; the script says so if it
+   fails, and then it is one click in System Settings → Colors. Leave the Fonts page's
+   anti-aliasing and hinting alone (see the table).
 4. **CachyOS Hello:** untick "Launch at start".
-5. **File indexing.** Baloo runs only in Plasma, and indexes your home folder.
-   Either limit it to a few folders in System Settings → Search, or turn it off with
-   `balooctl6 disable`.
+5. **File indexing is off.** Baloo runs only in Plasma, and would index the whole home
+   folder. The script turns it off in `baloofilerc`, with the key from baloo's own
+   settings file (CachyOS's KDE settings ship the same default). Turn it back on in
+   System Settings → Search if you want Plasma's file search.
 6. **Default applications.** File Manager should already say Thunar, and Terminal kitty.
    Leave both. The browser and editor defaults are shared, which is what you want.
 
@@ -340,40 +351,45 @@ Then the checks:
 - `Meta+1`–`0` switch desktops instead of activating task manager entries, and
   `Meta+Return`, `Meta+B` and `Meta+E` open kitty, the browser and Thunar.
 
-## `KDEplasma_Setup/install.sh`, still to be written
+## `KDEplasma_Setup/install.sh`
 
-It follows `Hyprland_Setup/install.sh`'s conventions: `set -euo pipefail`, lists at the
-top, no prompts, and safe to re-run.
+Run it from Hyprland, after `Hyprland_Setup/install.sh`, then log out and choose
+Plasma (Wayland). It follows `Hyprland_Setup/install.sh`'s conventions: `set -euo
+pipefail`, lists at the top, no prompts, safe to re-run, and it never uninstalls
+anything. In order, it:
 
-- **Install `PLASMA_PKGS` and the Catppuccin `PARU_PKGS`**, with the same `to_install`
-  filtering (dropping names another installed package already provides).
-- **Warn if `kde-gtk-config`, `sddm-kcm`, `plasma-login-manager` or `kwallet-pam` is
-  installed**, for example because a later `pacman -S plasma` pulled them in. Print the
-  removal command, but don't remove anything itself: like `install.sh`, it never
-  uninstalls.
-- **Write the blueman autostart override** (see **Autostart**).
-- **Write the Plasma keys with `kwriteconfig6`, from a list**, one key at a time:
-  - `kwalletrc`: the three keys in **KDE Wallet**.
-  - `kdeglobals`: the terminal (see **Shortcuts**).
-  - `kwinrc`: the ten desktops.
-  - `kglobalshortcutsrc`: the five keys in **Shortcuts**, and the ten task manager keys
-    set to none.
-  - Later, the power settings from step 1 of the first login, once they are proven.
+1. **Checks** that it is not root, not inside Plasma (see the traps under **Shortcuts**),
+   and that the Hyprland setup is deployed, because two of the keys call its scripts.
+2. **Installs `PLASMA_PKGS`, then the Catppuccin `PARU_PKGS`**, with the same
+   `to_install` filtering. A failed AUR build is only a warning.
+3. **Warns if `kde-gtk-config`, `plasma-login-manager`, `sddm-kcm` or `kwallet-pam` is
+   installed**, and prints the removal command.
+4. **Deploys `brave-origin-flags.conf`**, the same copy Hyprland's deploy makes.
+5. **Writes the blueman autostart override.** One it did not write is left alone.
+6. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
+   power settings, the icons, cursor and colour scheme, and the shortcuts with their
+   three `.desktop` files.
+7. **Prints what to do next.**
 
-  Never copy whole `kwinrc`, `kglobalshortcutsrc` or `powerdevilrc` files: Plasma
-  rewrites them, the same lesson as `btop.conf`. Before scripting a key for the first
-  time, change the setting by hand in Plasma and read back what Plasma wrote.
-- **Write the two launcher `.desktop` files** for `Meta+B` and `Meta+E`.
-- **No `kde-mimeapps.list`.** Thunar already comes from the shared `mimeapps.list`. If a
-  Plasma-only default is ever wanted, it goes in `kde-mimeapps.list`, which Plasma reads
-  first and Hyprland never reads. The script would then write single keys there, as
-  `default-apps.sh` does, and never overwrite the whole file.
-- **`--check`**: report changes to the shared settings, meaning the GTK files, the
-  gsettings values, `inode/directory` in `mimeapps.list`, `kwalletrc`'s `Enabled` and
-  blueman's override. Then a swap that changed one of them shows up as a printed line
-  instead of something you stumble on.
-- **Nothing goes into Hyprland's `CONFIGS`**, and it does not touch `Hyprland_Setup/`,
-  except for the Brave line, which lives there because Hyprland's deploy owns that file.
+**A setting is written only if it is not set yet.** Plasma owns these files once it has
+run, so a second run never undoes something changed in System Settings, the same lesson
+as Superwhisper's keys in `CLAUDE.md`. It reads the user's own file to decide, not
+`kreadconfig6`, which would also answer from `/etc/xdg`. The `.desktop` files and the
+blueman override belong to the script, so it rewrites those.
+
+**`--check`** changes nothing. It reports the excluded packages, the GTK files against
+the repo, gsettings against `settings.ini`, the folder default as each desktop sees it,
+the wallet and `org.freedesktop.secrets`, blueman, Brave's flag, and which key Brave's
+cookies are under. *Measured* on 2026-12-16, before Plasma: everything ok apart from the
+three things the install itself does (the wallet keys, blueman and the Brave flag), and
+all 1,260 cookies `v10`.
+
+**Tested** in a scratch home folder: every setting, the three launchers, the blueman
+override, and a second run (45 keys written, then none written and 45 left alone). Not
+yet run for real: the package install and a Plasma login.
+
+**Nothing goes into Hyprland's `CONFIGS`**, and it does not touch `Hyprland_Setup/`,
+except for the Brave line, which lives there because Hyprland's deploy owns that file.
 
 ## Undo
 
@@ -387,13 +403,11 @@ top, no prompts, and safe to re-run.
   kwallet itself remains installed for kio, and off is what Hyprland already has.
 - Or remove the packages with `pacman -Rns`, and delete
   `~/.config/autostart/blueman.desktop` and
-  `~/.local/share/applications/kdeplasma-setup-*.desktop`.
+  `~/.local/share/applications/net.local.kdeplasma-*.desktop`.
 
 ## Rough time
 
 | Step | Time |
 |---|---|
-| Brave flag, write `KDEplasma_Setup/install.sh` | 1–2 hours |
-| Install (download 157 MiB) | 10 minutes |
+| Run `install.sh` (download 157 MiB) | 10 minutes |
 | First login and checks | under an hour |
-| Shortcut keys: set by hand once, read back, script them | about an hour |

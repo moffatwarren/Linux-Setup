@@ -3372,8 +3372,10 @@ powered behind the lock all night. That is the cheaper of the two failures.
 
 ## Brave: GPU video decoding
 
-`brave/brave-origin-flags.conf` holds one flag, `--enable-features=VaapiOnNvidiaGPUs`, and
-`deploy_configs` copies it to `~/.config`. Without it Brave decodes on the CPU even though
+`brave/brave-origin-flags.conf` holds two flags, and `deploy_configs` copies it to
+`~/.config`. This section is about `--enable-features=VaapiOnNvidiaGPUs`. The other,
+`--password-store=basic`, keeps Brave's cookie key the same under KDE Plasma (see
+**KDE Plasma beside Hyprland**). Without the first Brave decodes on the CPU even though
 `libva-nvidia-driver` works: `ffmpeg` opens the driver fine, and Brave simply never loads
 it. Measured in a throwaway profile on Brave Origin 1.98.63 and driver 615.78.08 (RTX 5070 Ti):
 
@@ -4324,6 +4326,25 @@ global git identity prompt, all of which are gone — see **Nothing is machine-s
 more**. The automatable halves of `tailscale_commands.md` and `pia_install.md` are
 therefore *not* in `install.sh` any more; those files are back to being lookup notes like
 the rest.
+
+## KDE Plasma beside Hyprland (`KDEplasma_Setup/`)
+
+`KDEplasma_Setup/install.sh` adds KDE Plasma to a machine this repo has already set up,
+so either desktop can be chosen at the SDDM login screen. `KDEplasma_Setup/PLAN.md` is
+the reasoning, and is the place to read before changing either. The short version:
+
+- **A hand-picked package list, never `plasma-meta`**, which brings
+  `plasma-login-manager` (a second display manager) and `kde-gtk-config` (which rewrites
+  this repo's GTK files in both desktops).
+- **Every shared setting has one owner.** Hyprland keeps the GTK files, gsettings and
+  `mimeapps.list`. Plasma gets its own `*rc` files.
+- **KDE Wallet is switched off, not removed**: kio and plasma-workspace require it.
+- **Its only change to `Hyprland_Setup/` is `--password-store=basic` in
+  `brave/brave-origin-flags.conf`.** Without it, Brave uses KWallet's key under Plasma,
+  and cookies set there cannot be read back in Hyprland.
+- It writes a Plasma setting only if it is not set yet, so a re-run never undoes a
+  change made in System Settings. `--check` reports whether a Plasma session has changed
+  anything Hyprland uses.
 
 ## Not code
 
