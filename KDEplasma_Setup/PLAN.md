@@ -198,12 +198,19 @@ What else follows:
 | `Meta+Shift+1`–`0` | move the window to workspace 1–10, and follow it | KWin's "Window to Desktop 1–10" |
 | `Meta+Q` | close the active window | KWin's "Close Window". `Alt+F4` keeps working |
 | `Meta+F` | fill the screen, keeping the bar (`SUPER+SHIFT+F` is true fullscreen) | KWin's "Make Window Fullscreen", which has no key by default |
+| `Meta+Up` | move focus up | KWin's "Maximize Window". `Meta+PgUp` keeps working |
+| `Meta+Down` | move focus down | KWin's "Minimize Window". `Meta+PgDown` keeps working |
+| `Meta+S` | the screenshot editor | Spectacle, opened without taking a screenshot |
 | `Meta+Return` | kitty (`config.terminal`) | kitty |
 | `Meta+B` | `launch-browser.sh` | the same script |
 | `Meta+E` | `launch-file-manager.sh` | the same script, which finds Thunar |
 
 `Meta+E` is there because Plasma's own `Meta+E` opens Dolphin, which is not installed,
-so the key would otherwise do nothing. Everything else in Plasma keeps KDE's defaults.
+so the key would otherwise do nothing. `Meta+Up`, `Meta+Down` and `Meta+S` are Plasma's own
+choices, set by hand on 2026-12-16 and copied into the script as Plasma stored them.
+`Meta+Up` and `Meta+Down` belong to quick tiling by default, so the script takes them off
+"Quick Tile Window to the Top" and "to the Bottom". Everything else in Plasma keeps KDE's
+defaults.
 
 Four things make the table work:
 
@@ -252,6 +259,31 @@ Two traps, and what the script does about them:
   (*measured*: the package ships no program of its own). During a Plasma session it keeps
   the file in memory and writes it back, so an edit made then can be lost. Nothing holds
   it under Hyprland, and the script refuses to run inside Plasma.
+
+## RustDesk
+
+**RustDesk took every key while its window was focused, `Meta+1` included.** A Wayland
+app may ask the desktop to pass all keys to it, so a remote session can send Super and
+Alt+Tab to the other PC. Hyprland refuses RustDesk that request with a window rule
+(`no_shortcuts_inhibit` in `rules.lua`). KWin always grants it. *Measured* in KWin 6.8.4:
+nothing in its settings or window rules refuses the request. The one related rule,
+"Ignore global shortcuts", does the opposite. RustDesk has no switch for it on Wayland
+either: in its source, the keyboard-grab choice exists only in an X11 session.
+
+**Started through XWayland (`GDK_BACKEND=x11`), it cannot ask**, and Plasma's shortcuts
+keep working. Tried by hand on 2026-12-16: `Meta+1` switched desktops with a remote
+session focused. RustDesk's own AppImage starts this way. The cost is the request's
+purpose: Super and Alt+Tab combinations no longer reach the remote PC, which is also
+what Hyprland's rule means there.
+
+The script writes a wrapper, `~/.local/share/kdeplasma-setup/rustdesk.sh`, that sets
+`GDK_BACKEND=x11` only when `XDG_CURRENT_DESKTOP` is KDE, and copies of RustDesk's two
+launcher entries (`rustdesk.desktop` and `rustdesk-link.desktop`) into
+`~/.local/share/applications` with `Exec` pointed at it. They keep the package's names,
+so there is still one RustDesk in every menu and Hyprland still starts it as a Wayland
+app. The copies are made from the installed entries, so a re-run picks up a changed
+package. `TryExec=rustdesk` hides them if RustDesk is uninstalled. Typing `rustdesk` in a
+terminal skips the wrapper.
 
 ## Autostart
 
@@ -310,7 +342,7 @@ Read from the configs, not yet run under Plasma:
   Everything else it does is file copies and package installs.
 
 **What does not come across, and does not need to:** the bar, the overlays, the aquarium
-lock, the screenshot editor and the Hyprland keybinds other than the seven in
+lock, the screenshot editor and the Hyprland keybinds other than those in
 **Shortcuts**. In Plasma their jobs belong to the panel, KRunner, Klipper,
 kscreenlocker, Spectacle and PowerDevil. Porting any of them is the larger "replace
 Hyprland" project, and this plan does not need it. Pip in Herdr never naps under Plasma
@@ -370,10 +402,11 @@ anything. In order, it:
    installed**, and prints the removal command.
 4. **Deploys `brave-origin-flags.conf`**, the same copy Hyprland's deploy makes.
 5. **Writes the blueman autostart override.** One it did not write is left alone.
-6. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
+6. **Makes RustDesk start through XWayland in Plasma** (see **RustDesk**).
+7. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
    power settings, the icons, cursor and colour scheme, and the shortcuts with their
    three `.desktop` files.
-7. **Prints what to do next.**
+8. **Prints what to do next.**
 
 **A setting is written only if it is not set yet.** Plasma owns these files once it has
 run, so a second run never undoes something changed in System Settings, the same lesson
@@ -407,8 +440,9 @@ except for the Brave line, which lives there because Hyprland's deploy owns that
   without Plasma, except `kdeglobals`, which KDE apps read. `kwalletrc` can stay too:
   kwallet itself remains installed for kio, and off is what Hyprland already has.
 - Or remove the packages with `pacman -Rns`, and delete
-  `~/.config/autostart/blueman.desktop` and
-  `~/.local/share/applications/net.local.kdeplasma-*.desktop`.
+  `~/.config/autostart/blueman.desktop`,
+  `~/.local/share/applications/net.local.kdeplasma-*.desktop`, the two `rustdesk*.desktop`
+  copies there and `~/.local/share/kdeplasma-setup`.
 
 ## Rough time
 

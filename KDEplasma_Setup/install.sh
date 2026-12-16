@@ -10,7 +10,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 HYPR_DIR="$REPO_ROOT/Hyprland_Setup"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
-APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+APPS="$DATA/applications"
 
 # Not plasma-meta: it brings plasma-login-manager and kde-gtk-config (PLAN.md,
 # Packages). plasma-workspace, kwin, powerdevil and the rest come as dependencies.
@@ -179,6 +180,53 @@ hide_blueman() {
     echo "    blueman's tray applet: hidden in Plasma"
 }
 
+# RustDesk asks Plasma for every key while its window is focused, Meta+1 included,
+# and KWin always agrees: no setting or window rule refuses it. Through XWayland
+# (GDK_BACKEND=x11, as RustDesk's own AppImage starts) it cannot ask, so Plasma's
+# shortcuts keep working; the cost is that Super and Alt+Tab combinations no longer
+# reach the remote PC. Hyprland refuses the request with a window rule instead
+# (rules.lua), so the wrapper leaves RustDesk a native Wayland app there. The two
+# launcher entries are copies of the installed ones with Exec pointed at the wrapper,
+# under the same names, so there is still one RustDesk in every menu.
+rustdesk_x11() {
+    local wrapper="$DATA/kdeplasma-setup/rustdesk.sh" id src dst made=0
+    for id in rustdesk rustdesk-link; do
+        src="/usr/share/applications/$id.desktop"
+        [ -f "$src" ] || continue
+        dst="$APPS/$id.desktop"
+        if [ -f "$dst" ] && ! grep -qxF "$MARK" "$dst"; then
+            warn "$dst exists and was not written by this script; left alone"
+            continue
+        fi
+        if [ "$made" -eq 0 ]; then
+            mkdir -p "${wrapper%/*}" "$APPS"
+            {
+                echo '#!/bin/sh'
+                echo "$MARK"
+                cat <<'EOF'
+# Starts RustDesk through XWayland in KDE Plasma, where it would otherwise take
+# Plasma's shortcuts while focused. Anywhere else it starts as usual.
+case "${XDG_CURRENT_DESKTOP:-}" in
+    *KDE*) export GDK_BACKEND=x11 ;;
+esac
+exec rustdesk "$@"
+EOF
+            } > "$wrapper.tmp"
+            chmod 755 "$wrapper.tmp"
+            if cmp -s "$wrapper.tmp" "$wrapper"; then rm -f "$wrapper.tmp"; else mv -f "$wrapper.tmp" "$wrapper"; fi
+            made=1
+        fi
+        {
+            echo "$MARK"
+            sed -e "s|^Exec=rustdesk\b|Exec=\"$wrapper\"|" \
+                -e '/^TryExec=/d' \
+                -e '/^\[Desktop Entry\]$/a TryExec=rustdesk' "$src"
+        } > "$dst.tmp"
+        if cmp -s "$dst.tmp" "$dst"; then rm -f "$dst.tmp"; else mv -f "$dst.tmp" "$dst"; fi
+    done
+    if [ "$made" -eq 1 ]; then echo "    RustDesk: starts through XWayland in Plasma"; fi
+}
+
 plasma_settings() {
     info "Plasma settings"
 
@@ -284,8 +332,21 @@ shortcuts() {
     # Meta+F makes the active window fullscreen. KWin gives the action no key.
     kseed kglobalshortcutsrc "Window Fullscreen" "Meta+F,none,Make Window Fullscreen" kwin
 
+    # Meta+Up maximizes and Meta+Down minimizes, beside KWin's own Meta+PgUp and
+    # Meta+PgDown. Both keys belong to quick tiling by default; free them there.
+    # The spellings are the ones Plasma stored when these were set by hand.
+    kseed kglobalshortcutsrc "Window Maximize" "Meta+Up"$'\t'"Meta+PgUp,Meta+PgUp,Maximize Window" kwin
+    kseed kglobalshortcutsrc "Window Minimize" "Meta+Down"$'\t'"Meta+PgDown,Meta+PgDown,Minimize Window" kwin
+    kseed kglobalshortcutsrc "Window Quick Tile Top" "none,Meta+Up,Quick Tile Window to the Top" kwin
+    kseed kglobalshortcutsrc "Window Quick Tile Bottom" "none,Meta+Down,Quick Tile Window to the Bottom" kwin
+
+    # Meta+S opens Spectacle without taking a screenshot. A [services] entry holds
+    # only the key, no default or name, as Plasma wrote this one.
+    kseed kglobalshortcutsrc OpenWithoutScreenshot Meta+S services org.kde.spectacle.desktop
+
     echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Q close it,"
-    echo "    Meta+F fullscreen, Meta+Return kitty, Meta+B browser, Meta+E Thunar"
+    echo "    Meta+F fullscreen, Meta+Up maximize, Meta+Down minimize, Meta+S Spectacle,"
+    echo "    Meta+Return kitty, Meta+B browser, Meta+E Thunar"
 }
 
 next_steps() {
@@ -412,6 +473,7 @@ main() {
     warn_excluded
     deploy_brave_flags
     hide_blueman
+    rustdesk_x11
     plasma_settings
     shortcuts
     next_steps

@@ -4342,6 +4342,9 @@ the reasoning, and is the place to read before changing either. The short versio
 - **Its only change to `Hyprland_Setup/` is `--password-store=basic` in
   `brave/brave-origin-flags.conf`.** Without it, Brave uses KWallet's key under Plasma,
   and cookies set there cannot be read back in Hyprland.
+- **RustDesk starts through XWayland in Plasma** (a wrapper behind copies of its launcher
+  entries). KWin cannot refuse a Wayland app's request for every key, which Hyprland's
+  `no_shortcuts_inhibit` rule does, and an X11 window cannot make that request.
 - It writes a Plasma setting only if it is not set yet, so a re-run never undoes a
   change made in System Settings. `--check` reports whether a Plasma session has changed
   anything Hyprland uses.
