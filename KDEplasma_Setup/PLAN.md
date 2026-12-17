@@ -19,7 +19,6 @@ KDE's source code says so, but nobody has tried it. **Check** marks what is stil
 | Shortcuts | **Hyprland's keys for workspaces, closing a window, the browser and the terminal**, plus a few of Plasma's own (see **Shortcuts**) |
 | RustDesk | **Starts through XWayland in Plasma**, so it cannot take Plasma's shortcuts (see **RustDesk**) |
 | PSF fullscreen | **Hyprland only.** In Plasma the game follows its own window-mode setting |
-| Superwhisper | **Not covered.** Its Right Ctrl key is a Hyprland bind |
 
 ## Using it
 
@@ -479,8 +478,6 @@ autostart (*measured*: no `quickshell` or `hypridle` process in Plasma).
   setting, by choice.
 - **Pip in Herdr never naps under Plasma.** It reads hypridle's idle marker and
   `lock.sh`'s guard, and neither exists there.
-- **Superwhisper's Right Ctrl key is a Hyprland bind** (`shortcuts.lua`), so dictation has
-  no key in Plasma until one is set there.
 
 ## Still to check
 

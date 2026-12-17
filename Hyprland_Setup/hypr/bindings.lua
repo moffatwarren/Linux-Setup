@@ -3,8 +3,11 @@
 -- The binds are not written here: Superwhisper generates them into
 -- ~/.config/superwhisper/shortcuts.lua every time its shortcut settings are
 -- saved, so the keys are chosen in Superwhisper (Configuration > Keyboard
--- shortcuts, or `superwhisper shortcuts set hold RightControl`). install.sh
--- seeds them once, from SUPERWHISPER_SHORTCUTS, on a machine that has none.
+-- shortcuts, or `superwhisper shortcuts set hold RightControl`).
+--
+-- install.sh no longer installs Superwhisper. This hook stays so a machine that
+-- still has it keeps its keys; without Superwhisper there is no shortcuts.lua,
+-- and this file does nothing.
 --
 -- This file exists for two reasons:
 --   1. Superwhisper assumes Omarchy's layout and refuses to save shortcuts at

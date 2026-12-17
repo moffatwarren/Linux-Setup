@@ -41,9 +41,9 @@ whose card is gone, reinstalling anything other software still needs. With the s
 hardware it changes nothing. After swapping a graphics card, run
 `install.sh --gpu-check` to see what it will do without changing anything.
 
-Two apps that are not packages are installed by their own installers, only where
-they are missing, and then update themselves: Superwhisper (dictation) and Herdr
-(terminals and coding agents, themed Catppuccin Mocha like everything else).
+One app that is not a package is installed by its own installer, only where it is
+missing, and then updates itself: Herdr (terminals and coding agents, themed
+Catppuccin Mocha like everything else).
 
 KDE Plasma can be installed beside Hyprland afterwards, to swap between the two at the
 login screen: run `KDEplasma_Setup/install.sh` from Hyprland, log out, and pick
@@ -83,7 +83,6 @@ values into the repo — review with `git diff` before committing.
 | `SUPER+CTRL+S` | record a region — press again to stop |
 | `SUPER+L` / `SUPER+SHIFT+L` | lock / lock and suspend |
 | `SUPER+O` | next audio output |
-| `RIGHT CTRL` (hold) | dictate with Superwhisper — the key is set in Superwhisper's own settings |
 | `SUPER+SHIFT+Z` | laptop screen off / on (needs an external monitor) |
 | `SUPER+CTRL+Z` | swap the two monitors left / right (needs exactly two) |
 | `SUPER+M` | send this workspace's windows to an empty workspace on the other monitor |
