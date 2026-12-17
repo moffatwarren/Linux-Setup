@@ -101,6 +101,16 @@ kseed() {
     SEEDED=$((SEEDED + 1))
 }
 
+# hypr_wallpaper -- Hyprland's wallpaper, from the one path= line in hyprlock.conf,
+# which SUPER+W keeps (wallpaper-set.sh). Prints nothing unless it names a file.
+hypr_wallpaper() {
+    local wp
+    wp=$(sed -nE '/^[[:space:]]*path[[:space:]]*=/{s/^[^=]*=[[:space:]]*//;s/[[:space:]]+$//;p;q}' \
+        "$CONF/hypr/hyprlock.conf" 2>/dev/null) || return 0
+    wp=${wp/#\~/$HOME}
+    if [ -f "$wp" ]; then printf '%s\n' "$wp"; fi
+}
+
 # ---------------------------------------------------------------------------
 # Steps
 # ---------------------------------------------------------------------------
@@ -272,6 +282,22 @@ plasma_settings() {
     else
         warn "$COLOR_SCHEME is not installed; pick a colour scheme in System Settings"
     fi
+
+    # The lock screen starts with Hyprland's wallpaper. Written once like the rest,
+    # so a wallpaper changed later in either desktop is not carried across.
+    local lock=(Greeter Wallpaper org.kde.image General) wp
+    if has_key kscreenlockerrc Image "${lock[@]}"; then
+        KEPT=$((KEPT + 1))
+    else
+        wp=$(hypr_wallpaper)
+        if [ -n "$wp" ]; then
+            kseed kscreenlockerrc Image "file://$wp" "${lock[@]}"
+            kseed kscreenlockerrc PreviewImage "file://$wp" "${lock[@]}"
+            echo "    lock screen: ${wp##*/}"
+        else
+            warn "hyprlock.conf names no wallpaper that exists; pick a lock screen picture in System Settings > Screen Locking"
+        fi
+    fi
 }
 
 # launcher ID NAME KEY ICON EXEC -- a .desktop file for a key to start, since
@@ -379,6 +405,8 @@ next_steps() {
       4. System Settings > Display Configuration: set each monitor's refresh
          rate and position. Plasma keeps its own layout.
       5. If CachyOS Hello opens, untick "Launch at start".
+      6. Right-click the desktop > Desktop and Wallpaper to pick a wallpaper. The
+         lock screen already has Hyprland's.
 
     To come back, log out and choose Hyprland. Afterwards, run
     KDEplasma_Setup/install.sh --check to see that Hyprland's settings are intact.

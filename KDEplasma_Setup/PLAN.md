@@ -42,8 +42,11 @@ KDEplasma_Setup/install.sh --check   any time: has Plasma changed what Hyprland 
 - **Run one desktop at a time.** Log out of one before logging into the other.
 - **After the first Plasma login, by hand:** set each monitor's refresh rate and position
   in System Settings → Display Configuration (KScreen keeps its own layout in
-  `~/.local/share/kscreen`, separate from Hyprland's `highrr` rule), and untick "Launch at
-  start" in CachyOS Hello if it opens. Both are done on this machine.
+  `~/.local/share/kscreen`, separate from Hyprland's `highrr` rule), untick "Launch at
+  start" in CachyOS Hello if it opens, and pick the desktop wallpaper (right-click the
+  desktop → Desktop and Wallpaper). The script cannot set that one: Plasma stores it under
+  a containment number that `plasmashell` picks on its first start. All three are done on
+  this machine.
 
 ## What `install.sh` does
 
@@ -60,8 +63,9 @@ top, no prompts, safe to re-run, and it never uninstalls anything. In order, it:
 5. **Writes the blueman autostart override.** One it did not write is left alone.
 6. **Makes RustDesk start through XWayland in Plasma** (see **RustDesk**).
 7. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
-   power settings, the icons, cursor and colour scheme, and the shortcuts with their
-   three `.desktop` files (see **Settings for Plasma alone** and **Shortcuts**).
+   power settings, the icons, cursor and colour scheme, the lock screen picture, and the
+   shortcuts with their three `.desktop` files (see **Settings for Plasma alone** and
+   **Shortcuts**).
 8. **Prints what to do next.**
 
 **A setting is written only if it is not set yet.** Plasma owns these files once it has
@@ -349,6 +353,14 @@ place on 2026-12-16:
   Catppuccin Mocha cursor (`kdeglobals`, `kcminputrc`). The colours go through
   `plasma-apply-colorscheme`, which the script runs from Hyprland. Leave the Fonts page's
   anti-aliasing and hinting alone (see the table).
+- **The lock screen picture is Hyprland's wallpaper**: the file named by the one
+  `path =` line in `hyprlock.conf`, which `SUPER+W` keeps. It goes in `kscreenlockerrc`
+  under `[Greeter][Wallpaper][org.kde.image][General]`, as `Image` and `PreviewImage`,
+  the two keys of the image wallpaper's `main.xml` (the groups are the ones
+  `kscreenlocker_greet` 6.8.4 reads). Like everything here it is written once, so a
+  wallpaper changed later in either desktop is not carried across. Change it in System
+  Settings → Screen Locking → Appearance. If `hyprlock.conf` names no file that exists,
+  the script warns and writes nothing. Not yet seen on a real lock (see **Still to check**).
 - **kitty as Plasma's terminal** (`kdeglobals` `TerminalApplication` and
   `TerminalService`, both read by kio 6.33). Konsole is not installed, and Plasma uses
   this whenever it opens an app that runs in a terminal, such as nvim or btop from its
@@ -446,6 +458,9 @@ autostart (*measured*: no `quickshell` or `hypridle` process in Plasma).
 - **`Meta+Shift+N`**: whether the view follows the window.
 - **KDE apps in Hyprland** (kdenlive) taking Plasma's colours from `kdeglobals`.
 - **Brave's video decoding in Plasma**: the `nvidia_drv_video` maps test in `CLAUDE.md`.
+- **The lock screen picture on a real lock** (`Meta+L`). The value is written on this
+  machine, but `kscreenlocker_greet --testing` drew nothing when tried under Wayland, so
+  it has not been seen.
 
 ## Undo
 
