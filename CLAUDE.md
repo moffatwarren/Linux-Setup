@@ -50,8 +50,9 @@ put there.
 Currently retired: `rofi`, `swaync`, `hypr/scripts/clipboard-menu.sh`,
 `hypr/scripts/wallpaper-selector.sh`, `hypr/modules/utils/wallpaper_utils.lua`,
 `hypr/scripts/monitor-toggle.sh`, the two `noctalia.css`, the three
-`quickshell/Tray*.qml`, `swappy`, and the three files the clock menu replaced
-(`quickshell/WeatherPill.qml`, `CalendarPopup.qml`, `ForecastPopup.qml`). `ORPHANS`
+`quickshell/Tray*.qml`, `swappy`, the three files the clock menu replaced
+(`quickshell/WeatherPill.qml`, `CalendarPopup.qml`, `ForecastPopup.qml`), and
+`hypr/bindings.lua`, Superwhisper's hook (see **Superwhisper (dictation): removed**). `ORPHANS`
 never uninstalls a *package*. The only packages `install.sh` ever removes are GPU drivers
 whose hardware is gone (see **GPU drivers follow the hardware**).
 
@@ -3429,29 +3430,24 @@ parent bash wrapper's did.
 **Not yet verified:** a video playing across suspend and resume, and Brave decoding on an
 Intel GPU.
 
-## Superwhisper (dictation): no longer installed
+## Superwhisper (dictation): removed
 
-Superwhisper was uninstalled from the desktop on 2026-12-17, and `install.sh` stopped
-installing it. `setup_superwhisper()`, `SUPERWHISPER_SHORTCUTS` and the `minisign` line
-in `PACMAN_PKGS` (there only so the vendor installer could check its download's
-signature) are gone, so a fresh machine does not get it. Its Right Ctrl entry is out of
-`KeybindsHelp.qml` and the README. `install.sh` never uninstalls, so a machine that
-already has Superwhisper keeps it, and two things stay in the repo so that it keeps
-working there:
+Superwhisper was uninstalled from the desktop on 2026-12-17 and its data deleted. The repo
+no longer installs it or makes room for it. These are all gone:
 
-- **`hypr/bindings.lua` is still the hook, and `hyprland.lua` still requires it last.**
-  Superwhisper writes its binds into `~/.config/superwhisper/shortcuts.lua`, and the
-  loader `dofile`s that file only if it exists. With Superwhisper gone it does nothing.
-  It stays because Superwhisper expects Omarchy's layout: without
-  `~/.config/hypr/bindings.lua`, `superwhisper shortcuts apply` exits 1 and writes no
-  binds. On saving, Superwhisper also appends a `-- Superwhisper managed shortcuts
-  BEGIN/END` block to the live copy that `dofile`s an absolute `/home/<user>` path. That
-  is a machine-specific line, which is why the repo's loader exists at all. **Leave that
-  block out of a commit after `--pull`.**
-- **The three `.gitignore` lines stay.** Superwhisper writes
-  `hypr/bindings.superwhisper-*.bak`, `wireplumber/wireplumber.conf.d/superwhisper-keep-inputs-ready.conf`
-  and `fish/conf.d/superwhisper.fish` into directories in `CONFIGS`, and `--pull` would
-  commit them.
+- `setup_superwhisper()` and `SUPERWHISPER_SHORTCUTS`.
+- The `minisign` line in `PACMAN_PKGS`. It was there only so the vendor installer could
+  check its download's signature.
+- The Right Ctrl entry in `KeybindsHelp.qml` and the README.
+- The three `.gitignore` lines for the files it wrote into deployed directories.
+
+**`hypr/bindings.lua` went too, and it is in `ORPHANS`.** It was a hook, required last
+by `hyprland.lua`. It `dofile`d `~/.config/superwhisper/shortcuts.lua`, the binds
+Superwhisper generates. Superwhisper expects Omarchy's layout: without
+`~/.config/hypr/bindings.lua`, `superwhisper shortcuts apply` exits 1 and writes no binds.
+So a machine that still has Superwhisper loses its dictation keys at its next deploy, and
+cannot get new ones until that file exists again. Commit `d336d62` has the hook if it is
+ever wanted back.
 
 **Its keys were seeded once and never enforced, and `KDEplasma_Setup` follows the same
 rule.** Setting them again on every deploy silently undid a key changed in Superwhisper's
@@ -3463,11 +3459,10 @@ RightControl picked there back to RightAlt.
 the update timer, the app, the launcher entries, the agent-skill links and the WirePlumber
 drop-in link. It also reverses the accessibility changes it made: gsettings
 `toolkit-accessibility`, the `--force-renderer-accessibility` flag lines, and the
-`environment.d` file. It deliberately keeps `~/.config/superwhisper` and the models,
-history and recordings under `~/.local/share/superwhisper`. It misses these:
+`environment.d` file. It deliberately keeps `~/.config/superwhisper` and
+`~/.local/share/superwhisper`, where the models (2.2 GB here), the history and the
+recordings live; for a full removal, delete both by hand. It misses these:
 
-- `~/.config/superwhisper/shortcuts.lua`. Delete it **first**, or the hook above keeps
-  loading binds for a daemon that is gone.
 - The `x-scheme-handler/superwhisper` line in `~/.config/mimeapps.list`, and the
   `mimeapps.list.superwhisper-backup-*` snapshots. It deletes a snapshot only if it
   matches the live file.

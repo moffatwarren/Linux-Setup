@@ -26,6 +26,7 @@ ORPHANS=(
     quickshell/WeatherPill.qml
     quickshell/CalendarPopup.qml
     quickshell/ForecastPopup.qml
+    hypr/bindings.lua
 )
 
 # CachyOS only: paru, brave-origin-bin and localsend live in the `cachyos` repo
