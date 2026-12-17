@@ -18,6 +18,7 @@ APPS="$DATA/applications"
 PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
+    zenity  # audio-outputs.sh's checklist; here only as steam's dependency otherwise
 )
 PARU_PKGS=(catppuccin-plasma-colorscheme-mocha catppuccin-cursors-mocha)
 
@@ -303,6 +304,16 @@ shortcuts() {
     launcher net.local.kdeplasma-terminal "Terminal" Meta+Return kitty kitty
     launcher net.local.kdeplasma-browser "Web browser" Meta+B internet-web-browser "\"$scripts/launch-browser.sh\""
     launcher net.local.kdeplasma-file-manager "File manager" Meta+E system-file-manager "\"$scripts/launch-file-manager.sh\""
+    # The bar's SUPER+O script works unchanged here: it needs only PipeWire's tools
+    # and the outputs switched on in the bar's audio menu (~/.cache/quickshell-audio.json).
+    launcher net.local.kdeplasma-audio-output "Switch audio output" Meta+O audio-volume-high "\"$scripts/audio-output-toggle.sh\""
+    # Meta+Shift+O picks which outputs Meta+O steps through: a checklist over the
+    # same file, since Plasma has no bar menu to do it (audio-outputs.sh says why).
+    local picker="$DATA/kdeplasma-setup/audio-outputs.sh"
+    if ! cmp -s "$SCRIPT_DIR/audio-outputs.sh" "$picker"; then
+        install -Dm755 "$SCRIPT_DIR/audio-outputs.sh" "$picker"
+    fi
+    launcher net.local.kdeplasma-audio-outputs "Choose audio outputs" Meta+Shift+O audio-card "\"$picker\""
 
     # Shift with a digit may be stored as the symbol it types (Meta+! for
     # Meta+Shift+1), so both spellings go in. The symbols are a US layout's.
@@ -344,9 +355,14 @@ shortcuts() {
     # only the key, no default or name, as Plasma wrote this one.
     kseed kglobalshortcutsrc OpenWithoutScreenshot Meta+S services org.kde.spectacle.desktop
 
+    # Meta+Space opens KRunner, Plasma's launcher, as SUPER+SPACE opens Hyprland's.
+    # KRunner's own three keys stay; a [services] entry is the whole list.
+    kseed kglobalshortcutsrc _launch "Alt+Space"$'\t'"Alt+F2"$'\t'"Search"$'\t'"Meta+Space" services org.kde.krunner.desktop
+
     echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Q close it,"
     echo "    Meta+F fullscreen, Meta+Up maximize, Meta+Down minimize, Meta+S Spectacle,"
-    echo "    Meta+Return kitty, Meta+B browser, Meta+E Thunar"
+    echo "    Meta+Space KRunner, Meta+O audio output (Meta+Shift+O picks which), Meta+Return"
+    echo "    kitty, Meta+B browser, Meta+E Thunar"
 }
 
 next_steps() {

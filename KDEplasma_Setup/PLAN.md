@@ -118,8 +118,12 @@ depends on `plasma-login-manager` (KDE's new display manager, forked from SDDM) 
 PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
+    zenity
 )
 ```
+
+`zenity` came later, for `Meta+Shift+O`'s checklist (see **Shortcuts**). This machine
+had it only as a dependency of steam, so a fresh one could be without it.
 
 *Measured* with `pacman -Sp --needed` before the install: 99 new packages and a 157 MiB
 download, none of them conflicting with or replacing an installed package, and none of
@@ -229,11 +233,24 @@ either desktop.
 | `Meta+Up` | move focus up | KWin's "Maximize Window". `Meta+PgUp` keeps working |
 | `Meta+Down` | move focus down | KWin's "Minimize Window". `Meta+PgDown` keeps working |
 | `Meta+S` | the screenshot editor | Spectacle, opened without taking a screenshot |
+| `Meta+Space` | the app launcher | KRunner. `Alt+Space` and `Alt+F2` keep working |
+| `Meta+O` | `audio-output-toggle.sh` | the same script |
+| `Meta+Shift+O` | (the bar's audio menu) | a checklist of the outputs `Meta+O` steps through, `audio-outputs.sh` |
 | `Meta+Return` | kitty (`config.terminal`) | kitty |
 | `Meta+B` | `launch-browser.sh` | the same script |
 | `Meta+E` | `launch-file-manager.sh` | the same script, which finds Thunar |
 
 `Meta+E` is there because Plasma's own `Meta+E` opens Dolphin, which is not installed.
+`Meta+O` cycles the outputs switched on in the bar's audio menu, which it reads from
+`~/.cache/quickshell-audio.json`. Plasma has no bar, so `Meta+Shift+O` opens a checklist
+over the same file (`audio-outputs.sh` in this directory, copied to
+`~/.local/share/kdeplasma-setup`). It keeps the bar's rules: an output with no record
+counts as on, and records of outputs not plugged in, icon choices included, are left as
+they are. It is a zenity window, which is already installed and themed by `mocha.css`.
+It refuses while the bar is running, because the bar saves from memory and would write
+its own copy back; the bar reads the file again when it next starts. Tested with
+stand-ins for `pactl`, `zenity` and `notify-send`: an existing file, no file, Cancel,
+nothing ticked, a duplicate sink, and the bar running.
 `Meta+F`, `Meta+Up`, `Meta+Down` and `Meta+S` were set by hand in Plasma on 2026-12-16 and
 copied into the script exactly as Plasma stored them. `Meta+Up` and `Meta+Down` belong to
 quick tiling by default, so the script takes them off "Quick Tile Window to the Top" and
@@ -257,13 +274,14 @@ How it is done, and what Plasma did with it:
   `Window to Desktop 1=Meta+!\tMeta+Shift+1,none,Window to Desktop 1`). A `[services]`
   entry, for an application's key, holds the key alone, as Plasma wrote Spectacle's
   (`OpenWithoutScreenshot=Meta+S`).
-- **The terminal, browser and file-manager keys each start a small `.desktop` file**,
+- **The terminal, browser, file-manager and two audio keys each start a small `.desktop` file**,
   because Plasma's global shortcuts start applications, not commands. The script writes
-  `net.local.kdeplasma-terminal.desktop`, `-browser` and `-file-manager` in
+  `net.local.kdeplasma-terminal.desktop`, `-browser`, `-file-manager`, `-audio-output` and
+  `-audio-outputs` in
   `~/.local/share/applications`, named and marked (`X-KDE-GlobalAccel-CommandShortcut`)
   the way Plasma's own "Add New → Command" button does. Each declares its key as
   `X-KDE-Shortcuts`, the way Dolphin and Konsole declare theirs, and as a `[services]`
-  entry. *Measured* after the first login: Plasma registered all three, and dropped the
+  entry. *Measured* after the first login: Plasma registered the first three, and dropped the
   `[services]` entries because they equal the files' own keys, so `X-KDE-Shortcuts` is
   what carries them. `NoDisplay=true` keeps them out of the Hyprland launcher
   (`SUPER+SPACE`) and Plasma's menu, and with no `MimeType` `SUPER+D` never lists them.

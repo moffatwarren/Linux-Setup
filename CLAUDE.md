@@ -1439,7 +1439,9 @@ file both are persisted to. It is a singleton for the reason `NotificationServic
 `RecorderService` are: there is one `Bar` — and so one `AudioPill` and one `AudioMenu` —
 per monitor, they all have to agree, and only one of them may write the file.
 
-**The state file is `~/.cache/quickshell-audio.json`, and it has a second reader.**
+**The state file is `~/.cache/quickshell-audio.json`, and it has a second reader**, and in
+KDE Plasma a second writer: `KDEplasma_Setup/audio-outputs.sh`, a checklist that runs only
+while the bar is not.
 `hypr/scripts/audio-output-toggle.sh` is still what `SUPER+O` runs and still what performs
 the cycle; the bar only decides what is in it. That split is deliberate — the script keeps
 working with the bar down, it is already where the machine's sink roles are written, and
