@@ -19,6 +19,7 @@ PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
     zenity  # audio-outputs.sh's checklist; here only as steam's dependency otherwise
+    rsync   # also in Hyprland_Setup/install.sh's list, so either script installs it
 )
 PARU_PKGS=(catppuccin-plasma-colorscheme-mocha catppuccin-cursors-mocha)
 
@@ -189,6 +190,43 @@ hide_blueman() {
     } > "$dst.tmp"
     if cmp -s "$dst.tmp" "$dst"; then rm -f "$dst.tmp"; else mv -f "$dst.tmp" "$dst"; fi
     echo "    blueman's tray applet: hidden in Plasma"
+}
+
+# Tailscale's own tray icon, in Plasma only: its menu connects, disconnects and
+# picks an exit node, as the bar's Tailscale menu does in Hyprland. Hyprland's bar
+# has no tray, so OnlyShowIn keeps it out of a Hyprland session that runs XDG
+# autostart (uwsm). The name is the one `tailscale configure systray` uses, so there
+# is only ever one entry. The menu needs this user to be Tailscale's operator
+# (tailscale_commands.md). Receiving files is the tailscalereceive fish command.
+tailscale_tray() {
+    local dst="$CONF/autostart/tailscale-systray.desktop"
+    command -v tailscale >/dev/null 2>&1 || return 0
+    if ! tailscale systray --help >/dev/null 2>&1; then
+        warn "this Tailscale has no tray icon (tailscale systray); update it to get one"
+        return 0
+    fi
+    if [ -f "$dst" ] && ! grep -qxF "$MARK" "$dst"; then
+        warn "$dst exists and was not written by this script; left alone"
+        return 0
+    fi
+    mkdir -p "$CONF/autostart"
+    cat > "$dst.tmp" <<EOF
+$MARK
+[Desktop Entry]
+Type=Application
+Name=Tailscale System Tray
+Comment=Tailscale's tray icon, in Plasma only
+Exec=tailscale systray
+TryExec=tailscale
+Icon=tailscale
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
+EOF
+    if cmp -s "$dst.tmp" "$dst"; then rm -f "$dst.tmp"; else mv -f "$dst.tmp" "$dst"; fi
+    echo "    Tailscale: its tray icon starts with Plasma"
 }
 
 # RustDesk asks Plasma for every key while its window is focused, Meta+1 included,
@@ -526,6 +564,7 @@ main() {
     warn_excluded
     deploy_brave_flags
     hide_blueman
+    tailscale_tray
     rustdesk_x11
     plasma_settings
     shortcuts

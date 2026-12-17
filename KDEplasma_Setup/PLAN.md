@@ -61,19 +61,21 @@ top, no prompts, safe to re-run, and it never uninstalls anything. In order, it:
    installed**, and prints the removal command.
 4. **Deploys `brave-origin-flags.conf`**, the same copy Hyprland's deploy makes.
 5. **Writes the blueman autostart override.** One it did not write is left alone.
-6. **Makes RustDesk start through XWayland in Plasma** (see **RustDesk**).
-7. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
+6. **Starts Tailscale's tray icon with Plasma**, if Tailscale is installed (see
+   **Autostart**).
+7. **Makes RustDesk start through XWayland in Plasma** (see **RustDesk**).
+8. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
    power settings, the hot corner off, the icons, cursor and colour scheme, the lock
-   screen picture, and the
-   shortcuts with their three `.desktop` files (see **Settings for Plasma alone** and
-   **Shortcuts**).
-8. **Prints what to do next.**
+   screen picture, and the shortcuts with their five `.desktop` files (see **Settings
+   for Plasma alone** and **Shortcuts**).
+9. **Prints what to do next.**
 
 **A setting is written only if it is not set yet.** Plasma owns these files once it has
 run, so a second run never undoes something changed in System Settings, the same lesson
 as Superwhisper's keys in `CLAUDE.md`. It reads the user's own file to decide, not
 `kreadconfig6`, which would also answer from `/etc/xdg`. The `.desktop` files, the
-RustDesk wrapper and the blueman override belong to the script, so it rewrites those.
+RustDesk wrapper, the blueman override and the Tailscale autostart entry belong to the
+script, so it rewrites those.
 **A new key added to the script reaches this machine only if Plasma has not stored that
 action yet**; after a Plasma session KWin writes every one of its actions to the file, so
 a key changed later is changed by hand, as the ones under **Shortcuts** were.
@@ -124,11 +126,13 @@ PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
     zenity
+    rsync
 )
 ```
 
 `zenity` came later, for `Meta+Shift+O`'s checklist (see **Shortcuts**). This machine
-had it only as a dependency of steam, so a fresh one could be without it.
+had it only as a dependency of steam, so a fresh one could be without it. `rsync` is in
+Hyprland's `PACMAN_PKGS` too, so either script installs it.
 
 *Measured* with `pacman -Sp --needed` before the install: 99 new packages and a 157 MiB
 download, none of them conflicting with or replacing an installed package, and none of
@@ -398,6 +402,7 @@ every entry that does not exclude KDE:
 | `limine-snapper-notify`, `limine-restore-notify` | start | kept: snapshot notices |
 | `intel_lpmd_focus_helper` | starts (`OnlyShowIn=KDE`) | harmless |
 | `print-applet`, `at-spi-dbus-bus` | excluded by the entry itself | nothing to do |
+| `~/.config/autostart/tailscale-systray.desktop` (`tailscale systray`) | written by the script | **added**, Plasma only. See below |
 
 To hide blueman, the script writes `~/.config/autostart/blueman.desktop`: the system
 entry plus `NotShowIn=KDE;`. A user entry with the same name replaces the system one.
@@ -405,10 +410,25 @@ entry plus `NotShowIn=KDE;`. A user entry with the same name replaces the system
 applet. It is built from the installed entry instead of a shipped copy, so it keeps
 blueman's current `Exec` line.
 
+**Tailscale's tray icon** stands in for the bar's Tailscale menu, which Plasma does not
+have. It is Tailscale's own (`tailscale systray`, 1.106 here), so nothing is installed
+for it. *Measured* from its menu over D-Bus: Connected/Disconnect, this device's name and
+Tailscale IP, and an **Exit Nodes** submenu (None, or a node such as `tower`). It does
+not list the other devices, and it cannot receive files: the `tailscalereceive` fish
+command does that (see **What works in both**). Connecting and choosing an exit node
+need this user to be Tailscale's operator (`tailscale set --operator=$USER`, in
+`tailscale_commands.md`). The entry has the name and contents
+`tailscale configure systray --enable-startup=freedesktop` writes, plus `OnlyShowIn=KDE;`:
+Hyprland's bar has no tray, so the icon would have nowhere to go there. One with that name
+the script did not write is left alone. Nothing is written when Tailscale is not
+installed, and a Tailscale too old to have `systray` gets a warning.
+
 ## What works in both
 
-- **kitty, the fish prompt, nvim, btop, superfile, Herdr, `haakonlife`.** Plain
-  `~/.config` files with no desktop in them.
+- **kitty, the fish prompt, nvim, btop, superfile, Herdr, `haakonlife`,
+  `tailscalereceive`.** Plain `~/.config` files with no desktop in them.
+  `tailscalereceive` is the bar's "tailscale file get" footer as a fish command: it moves
+  files sent to this PC into `~/Downloads`, numbering one whose name is taken.
 - **GTK apps** (Thunar, the file chooser, gnome-text-editor) keep `adw-gtk3-dark` with
   `mocha.css`, because nothing in Plasma writes those files with `kde-gtk-config` gone
   (*measured* by `--check` after Plasma sessions). libadwaita apps get dark mode from
@@ -483,5 +503,6 @@ autostart (*measured*: no `quickshell` or `hypridle` process in Plasma).
   kwallet itself remains installed for kio, and off is what Hyprland already has.
 - Or remove the packages with `pacman -Rns`, and delete
   `~/.config/autostart/blueman.desktop`,
+  `~/.config/autostart/tailscale-systray.desktop`,
   `~/.local/share/applications/net.local.kdeplasma-*.desktop`, the two `rustdesk*.desktop`
   copies there and `~/.local/share/kdeplasma-setup`.

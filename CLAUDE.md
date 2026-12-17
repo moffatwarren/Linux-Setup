@@ -3918,6 +3918,13 @@ clock (tzdata 2026f), and "Today" began at 1 a.m. `localClock()` sends every tim
 plus `00:00 today`, through one `date -f -` and formats with the offsets that come back.
 If `date` fails it falls back to Node's own answer.
 
+**`tailscalereceive`** (`fish/functions/tailscalereceive.fish`) is the Tailscale menu's
+"tailscale file get" footer as a command: it moves files sent to this PC into
+`~/Downloads`. Unlike the footer's `tailscale.sh --getFile` it passes
+`--conflict=rename`, so a file whose name is taken arrives with a number added instead of
+staying in the inbox with an error. It is there for Plasma, whose Tailscale tray icon
+cannot receive files (see **KDE Plasma beside Hyprland**).
+
 **The screenshot editor's default pen is `red`** — `ScreenshotEditor.qml`'s first
 swatch. Red rather than one of the accents because it is drawn *on top of*
 screenshots of this desktop, which is already largely mauve and lavender. (It was
@@ -4344,6 +4351,9 @@ the reasoning, and is the place to read before changing either. The short versio
 - **Its only change to `Hyprland_Setup/` is `--password-store=basic` in
   `brave/brave-origin-flags.conf`.** Without it, Brave uses KWallet's key under Plasma,
   and cookies set there cannot be read back in Hyprland.
+- **Tailscale's own tray icon (`tailscale systray`) starts in Plasma only**, from an
+  autostart entry with `OnlyShowIn=KDE;`. It connects, disconnects and picks an exit node;
+  receiving files is the `tailscalereceive` fish command, which works in both desktops.
 - **RustDesk starts through XWayland in Plasma** (a wrapper behind copies of its launcher
   entries). KWin cannot refuse a Wayland app's request for every key, which Hyprland's
   `no_shortcuts_inhibit` rule does, and an X11 window cannot make that request.
