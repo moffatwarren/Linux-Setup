@@ -19,7 +19,7 @@ PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
     zenity  # audio-outputs.sh's checklist; here only as steam's dependency otherwise
-    rsync   # also in Hyprland_Setup/install.sh's list, so either script installs it
+    rsync rclone zip  # the FPS game's fish commands; also in Hyprland_Setup/install.sh's list
 )
 PARU_PKGS=(catppuccin-plasma-colorscheme-mocha catppuccin-cursors-mocha)
 

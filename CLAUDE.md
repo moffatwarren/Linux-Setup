@@ -3925,6 +3925,15 @@ If `date` fails it falls back to Node's own answer.
 staying in the inbox with an error. It is there for Plasma, whose Tailscale tray icon
 cannot receive files (see **KDE Plasma beside Hyprland**).
 
+**`export-clients`, `deploy-server` and `psfservercheck`** are the FPS game's commands.
+Each is one line that runs the script of the same name in `~/FPS`, which is the game's
+own repo, so on a machine without that clone they fail with fish's "Unknown command".
+They are here so a fresh install has them. The packages the scripts call are in
+`PACMAN_PKGS`: `rclone` (`export-clients` uploads the zips to Google Drive through the
+`gdrive:` remote, which `rclone config` sets up once per machine), `zip`, and `rsync`
+(`deploy-server` copies the server build to Unraid). Godot .NET and the .NET SDK are not:
+the scripts find a downloaded Godot themselves and say what is missing.
+
 **The screenshot editor's default pen is `red`** — `ScreenshotEditor.qml`'s first
 swatch. Red rather than one of the accents because it is drawn *on top of*
 screenshots of this desktop, which is already largely mauve and lavender. (It was

@@ -126,13 +126,14 @@ PLASMA_PKGS=(
     plasma-desktop kscreen plasma-nm plasma-pa bluedevil xdg-desktop-portal-kde
     breeze aurorae kdeplasma-addons kinfocenter spectacle
     zenity
-    rsync
+    rsync rclone zip
 )
 ```
 
 `zenity` came later, for `Meta+Shift+O`'s checklist (see **Shortcuts**). This machine
-had it only as a dependency of steam, so a fresh one could be without it. `rsync` is in
-Hyprland's `PACMAN_PKGS` too, so either script installs it.
+had it only as a dependency of steam, so a fresh one could be without it. `rsync`,
+`rclone` and `zip` are for the FPS game's fish commands (see **What works in both**). They
+are in Hyprland's `PACMAN_PKGS` too, so either script installs them.
 
 *Measured* with `pacman -Sp --needed` before the install: 99 new packages and a 157 MiB
 download, none of them conflicting with or replacing an installed package, and none of
@@ -429,6 +430,10 @@ installed, and a Tailscale too old to have `systray` gets a warning.
   `tailscalereceive`.** Plain `~/.config` files with no desktop in them.
   `tailscalereceive` is the bar's "tailscale file get" footer as a fish command: it moves
   files sent to this PC into `~/Downloads`, numbering one whose name is taken.
+- **The FPS game's commands: `export-clients`, `deploy-server`, `psfservercheck`.** Each
+  runs the script of the same name in `~/FPS`, so they need that repo cloned there.
+  `export-clients` uploads with rclone and zips with `zip`; `deploy-server` copies to
+  Unraid with rsync.
 - **GTK apps** (Thunar, the file chooser, gnome-text-editor) keep `adw-gtk3-dark` with
   `mocha.css`, because nothing in Plasma writes those files with `kde-gtk-config` gone
   (*measured* by `--check` after Plasma sessions). libadwaita apps get dark mode from

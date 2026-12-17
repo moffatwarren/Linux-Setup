@@ -41,7 +41,13 @@ PACMAN_PKGS=(
     papirus-icon-theme jq libpulse wireplumber pavucontrol power-profiles-daemon networkmanager
     qt6-imageformats libnotify wl-clipboard curl python xdg-utils pacman-contrib fakeroot sddm avahi
     protonup-qt gamescope gnome-calculator mangohud lib32-mangohud github-cli superfile zoxide cifs-utils
-    pciutils nodejs rsync
+    pciutils nodejs
+    # The FPS game's fish commands (fish/functions) run scripts in ~/FPS:
+    # export-clients zips the clients and uploads them to Google Drive with
+    # rclone, and deploy-server copies the server to Unraid with rsync. zip is
+    # otherwise only here as piavpn-bin's dependency, and PIA is not installed
+    # from here.
+    rsync rclone zip
     # Superwhisper's web installer verifies its download's signature only if
     # minisign is ALREADY installed. Its own dependency list does bring minisign
     # in, but after that check has been skipped -- so without this line every
