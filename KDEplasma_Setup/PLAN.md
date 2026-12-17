@@ -63,7 +63,8 @@ top, no prompts, safe to re-run, and it never uninstalls anything. In order, it:
 5. **Writes the blueman autostart override.** One it did not write is left alone.
 6. **Makes RustDesk start through XWayland in Plasma** (see **RustDesk**).
 7. **Writes the Plasma settings:** the wallet, the terminal, ten desktops, Baloo off, the
-   power settings, the icons, cursor and colour scheme, the lock screen picture, and the
+   power settings, the hot corner off, the icons, cursor and colour scheme, the lock
+   screen picture, and the
    shortcuts with their three `.desktop` files (see **Settings for Plasma alone** and
    **Shortcuts**).
 8. **Prints what to do next.**
@@ -238,6 +239,7 @@ either desktop.
 | `Meta+Down` | move focus down | KWin's "Minimize Window". `Meta+PgDown` keeps working |
 | `Meta+S` | the screenshot editor | Spectacle, opened without taking a screenshot |
 | `Meta+Space` | the app launcher | KRunner. `Alt+Space` and `Alt+F2` keep working |
+| `Meta+Tab` | (nothing) | KWin's "Toggle Overview", in place of the top-left hot corner. `Meta+W` keeps working |
 | `Meta+O` | `audio-output-toggle.sh` | the same script |
 | `Meta+Shift+O` | (the bar's audio menu) | a checklist of the outputs `Meta+O` steps through, `audio-outputs.sh` |
 | `Meta+Return` | kitty (`config.terminal`) | kitty |
@@ -256,13 +258,20 @@ its own copy back; the bar reads the file again when it next starts. Tested with
 stand-ins for `pactl`, `zenity` and `notify-send`: an existing file, no file, Cancel,
 nothing ticked, a duplicate sink, and the bar running.
 `Meta+F`, `Meta+Up`, `Meta+Down` and `Meta+S` were set by hand in Plasma on 2026-12-16 and
-copied into the script exactly as Plasma stored them. `Meta+Up` and `Meta+Down` belong to
+copied into the script exactly as Plasma stored them. `Meta+Tab` was set over D-Bus on
+2026-12-17 and copied the same way. It belongs to "Walk Through Windows" by default, so
+the script takes it off there; `Alt+Tab` still switches windows, and `Meta+Shift+Tab`
+still walks back through them. `Meta+Up` and `Meta+Down` belong to
 quick tiling by default, so the script takes them off "Quick Tile Window to the Top" and
 "to the Bottom". Everything else in Plasma keeps KDE's defaults. `Meta+1`–`0` switch
 desktops in use, apart from the RustDesk case below.
 
 How it is done, and what Plasma did with it:
 
+- **No hot corner.** The top-left corner opened the Overview. `kwinrc`
+  `[Effect-overview]` `BorderActivate=9` turns it off (9 is KWin's `ElectricNone`; the
+  group and key are the ones KWin 6.8.4's overview settings module reads), and
+  `Meta+Tab` opens the Overview instead.
 - **Ten desktops.** Plasma starts with one, while Hyprland makes workspaces as you go. The
   script sets `kwinrc` `[Desktops]` `Number=10` and `Rows=2`, so the panel's pager shows
   a 5×2 grid. KWin makes up each desktop's ID itself when the `Id_N` keys are missing

@@ -255,6 +255,10 @@ plasma_settings() {
     kseed kwinrc Number 10 Desktops
     kseed kwinrc Rows 2 Desktops
 
+    # No hot corner. The top-left one opens the Overview, which Meta+Tab does
+    # instead (shortcuts). 9 is KWin's ElectricNone, "no corner".
+    kseed kwinrc BorderActivate 9 Effect-overview
+
     # Baloo indexes the whole home folder on first login. Thunar does not use it.
     kseed baloofilerc Indexing-Enabled false "Basic Settings"
 
@@ -385,10 +389,15 @@ shortcuts() {
     # KRunner's own three keys stay; a [services] entry is the whole list.
     kseed kglobalshortcutsrc _launch "Alt+Space"$'\t'"Alt+F2"$'\t'"Search"$'\t'"Meta+Space" services org.kde.krunner.desktop
 
+    # Meta+Tab opens the Overview, beside KWin's own Meta+W, in place of the hot
+    # corner. The window switcher has it by default and keeps Alt+Tab.
+    kseed kglobalshortcutsrc Overview "Meta+W"$'\t'"Meta+Tab,Meta+W,Toggle Overview" kwin
+    kseed kglobalshortcutsrc "Walk Through Windows" "Alt+Tab,Alt+Tab"$'\t'"Meta+Tab,Walk Through Windows" kwin
+
     echo "    Meta+1..0 desktops, Meta+Shift+1..0 move a window, Meta+Q close it,"
     echo "    Meta+F fullscreen, Meta+Up maximize, Meta+Down minimize, Meta+S Spectacle,"
-    echo "    Meta+Space KRunner, Meta+O audio output (Meta+Shift+O picks which), Meta+Return"
-    echo "    kitty, Meta+B browser, Meta+E Thunar"
+    echo "    Meta+Space KRunner, Meta+Tab Overview, Meta+O audio output (Meta+Shift+O picks"
+    echo "    which), Meta+Return kitty, Meta+B browser, Meta+E Thunar"
 }
 
 next_steps() {
